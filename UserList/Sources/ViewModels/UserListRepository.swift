@@ -1,6 +1,10 @@
 import Foundation
 
-struct UserListRepository {
+protocol UserListRepositoryType {
+    func fetchUsers(quantity: Int) async throws -> [User]
+}
+
+final class UserListRepository: UserListRepositoryType {
 
     private let executeDataRequest: (URLRequest) async throws -> (Data, URLResponse)
 

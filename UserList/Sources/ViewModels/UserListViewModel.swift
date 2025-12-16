@@ -1,0 +1,48 @@
+//
+//  UserListViewModel.swift
+//  UserList
+//
+//  Created by Mathieu ARRIO on 16/12/2025.
+//
+
+import SwiftUI
+
+@MainActor
+final class UserListViewModel: ObservableObject {
+
+    private let repository: UserListRepositoryType
+
+    @Published var users: [User] = []
+    @Published var isLoading = false
+    @Published var isGridView = false
+
+    init(repository: UserListRepositoryType) {
+        self.repository = repository
+    }
+
+    // TODO: - Should be a viewModel's input
+    func fetchUsers() async {
+        isLoading = true
+        Task {
+            do {
+                let users = try await repository.fetchUsers(quantity: 20)
+                self.users.append(contentsOf: users)
+                isLoading = false
+            } catch {
+                print("Error fetching users: \(error.localizedDescription)")
+            }
+        }
+    }
+
+    // TODO: - Should be an OutPut
+    func shouldLoadMoreData(currentItem item: User) -> Bool {
+        guard let lastItem = users.last else { return false }
+        return !isLoading && item.id == lastItem.id
+    }
+
+    // TODO: - Should be a viewModel's input
+    func reloadUsers() async {
+        users.removeAll()
+        await fetchUsers()
+    }
+}
