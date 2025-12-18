@@ -7,41 +7,53 @@
 
 import SwiftUI
 
-@MainActor
 final class UserListViewModel: ObservableObject {
-
+    
+    /// repository type
     private let repository: UserListRepositoryType
-
+    
+    /// Users data
     @Published var users: [User] = []
+    
+    /// User data loading status
     @Published var isLoading = false
+    
+    /// View layout type. By default is list view layout
     @Published var isGridView = false
-
+    
+    /// Error description caught by fetchUser
+    @Published var errorMessage: String? = nil
+    
+    
     init(repository: UserListRepositoryType) {
         self.repository = repository
     }
-
-    // TODO: - Should be a viewModel's input
-    func fetchUsers() async {
+    
+    
+    /// Fetch x users, catch fetch error and set errorMessage with error description
+    /// x is by defaut the constant defaultQuantity
+    @MainActor func fetchUsers() async {
         isLoading = true
-        Task {
-            do {
-                let users = try await repository.fetchUsers(quantity: 20)
-                self.users.append(contentsOf: users)
-                isLoading = false
-            } catch {
-                print("Error fetching users: \(error.localizedDescription)")
-            }
+        do {
+            let users = try await repository.fetchUsers(quantity: defaultQuantity)
+            self.users.append(contentsOf: users)
+        } catch {
+            self.errorMessage = error.localizedDescription
         }
+        isLoading = false
     }
-
-    // TODO: - Should be an OutPut
+    
+    
+    /// Test if more date should be loaded
+    /// - Parameter item: current user
+    /// - Returns: true if the current user is the last of users
     func shouldLoadMoreData(currentItem item: User) -> Bool {
         guard let lastItem = users.last else { return false }
         return !isLoading && item.id == lastItem.id
     }
-
-    // TODO: - Should be a viewModel's input
-    func reloadUsers() async {
+    
+    /// Reload user data (remove all and fetch new user data)
+    @MainActor func reloadUsers() async {
         users.removeAll()
         await fetchUsers()
     }

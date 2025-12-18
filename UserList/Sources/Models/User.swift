@@ -1,5 +1,6 @@
 import Foundation
 
+/// User definition
 struct User: Identifiable {
     var id = UUID()
     let name: Name

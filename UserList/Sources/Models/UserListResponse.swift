@@ -1,5 +1,6 @@
 import Foundation
 
+/// UserListResponse definition
 struct UserListResponse: Codable {
     let results: [User]
 
