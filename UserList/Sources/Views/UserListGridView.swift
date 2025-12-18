@@ -7,48 +7,36 @@
 
 import SwiftUI
 
+/// View to display a list of user as a grid layout
 struct UserListGridView: View {
-
+    
     @ObservedObject var viewModel : UserListViewModel
-
+    
     var body: some View {
         ScrollView {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 150))]) {
                 ForEach(viewModel.users) { user in
+                    // Navigation link to display user detail
                     NavigationLink(destination: UserDetailView(user: user)) {
                         VStack {
-                            AsyncImage(url: URL(string: user.picture.medium)) { image in
-                                image
-                                    .resizable()
-                                    .aspectRatio(contentMode: .fill)
-                                    .frame(width: 150, height: 150)
-                                    .clipShape(Circle())
-                            } placeholder: {
-                                ProgressView()
-                                    .frame(width: 150, height: 150)
-                                    .clipShape(Circle())
-                            }
-
-                            Text("\(user.name.first) \(user.name.last)")
-                                .font(.headline)
-                                .multilineTextAlignment(.center)
+                            // Display user as grid style
+                            UserView(userViewType: ViewType.grid, user: user)
                         }
-
                     }
                     .task {
-                        print("Appear (before fetch) :\(viewModel.users.count)")
+                        // Load more users in case of (infinite) scrooling
                         if viewModel.shouldLoadMoreData(currentItem: user) {
                             await viewModel.fetchUsers()
-                            print("Appear (after fetch) :\(viewModel.users.count)")
                         }
                     }
                 }
             }
         }
+        // Refresh gesture to reloadUser (remove all & load new users)
         .refreshable {
-            print("Refreshable (before) : \(viewModel.users.count)")
-            await viewModel.reloadUsers()
-            print("Refreshable (after) : \(viewModel.users.count)")
+            Task {
+                await viewModel.reloadUsers()
+            }
         }
     }
 }

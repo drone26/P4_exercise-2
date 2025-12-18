@@ -1,14 +1,13 @@
 import SwiftUI
 
+/// Main view for UserList app
 struct UserListView: View {
-
-    // TODO: - The property should be declared in the viewModel
+    
     @ObservedObject var viewModel: UserListViewModel
-
+    
     var body: some View {
         NavigationView {
             VStack {
-
                 if !viewModel.isGridView {
                     UserListSmallView(viewModel: viewModel)
                 } else {
@@ -34,8 +33,6 @@ struct UserListView: View {
             await viewModel.fetchUsers()
         }
     }
-
-
 }
 
 struct UserListView_Previews: PreviewProvider {
