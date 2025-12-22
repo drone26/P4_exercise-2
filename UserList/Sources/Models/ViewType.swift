@@ -6,3 +6,10 @@
 //
 
 import Foundation
+
+// View type (List, Grid, Details)
+enum ViewType {
+    case list
+    case grid
+    case detail
+}
